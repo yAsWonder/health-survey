@@ -207,7 +207,7 @@
         .then(r => {
           if (!r.ok) throw new Error(r.error);
           f.hidden = true;
-          msg.textContent = 'Thank you. Your answers were saved.';
+          msg.textContent = 'Thank you. We will contact you shortly.';
           scrollTo(0, 0);
         })
         .catch(err => {
