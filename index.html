@@ -1,4 +1,96 @@
-<script>
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Health Survey</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body {
+      margin: 0;
+      background: #e8f0f1;
+      color: #12303a;
+      font: 16px/1.45 system-ui, sans-serif
+    }
+
+    main {
+      max-width: 640px;
+      margin: auto;
+      padding: 16px
+    }
+
+    section {
+      background: #fff;
+      border-radius: 8px;
+      padding: 4px 18px 10px;
+      margin-bottom: 12px;
+      border-top: 5px solid #08707a
+    }
+
+    fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0 0 16px
+    }
+
+    legend {
+      font-weight: 600;
+      margin-bottom: 6px
+    }
+
+    input:not([type=radio]):not([type=checkbox]),
+    textarea {
+      box-sizing: border-box;
+      width: 100%;
+      font: inherit;
+      padding: 8px;
+      border: 1px solid #b7ccd1;
+      border-radius: 4px
+    }
+
+    input[readonly] {
+      background: #eef3f4
+    }
+
+    .o {
+      display: inline-block;
+      margin: 0 14px 6px 0
+    }
+
+    button {
+      font: inherit;
+      font-weight: 600;
+      background: #08707a;
+      color: #fff;
+      border: 0;
+      border-radius: 4px;
+      padding: 11px 22px
+    }
+
+    .trap {
+      position: absolute;
+      left: -9999px
+    }
+
+    [hidden] {
+      display: none !important
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1>Health Survey</h1>
+    <p id="msg" role="status">Questions marked * are required.</p>
+    <form id="f">
+      <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div id="list"></div>
+      <button id="send">Submit</button>
+    </form>
+  </main>
+
+  <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx1e4Uqv6IH_F5CQ_UkaBHI1eJL2ED_jzd8E3032HaleCKEhHXC5WF6W-GjlVgFxTY/exec';
     const f = document.getElementById('f');
     const msg = document.getElementById('msg');
@@ -138,3 +230,6 @@
         msg.textContent = 'Could not load the form. Please refresh the page.';
       });
   </script>
+</body>
+
+</html>
