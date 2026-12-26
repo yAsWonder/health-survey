@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health Survey</title>
+<style>
+  body{margin:0;background:#e8f0f1;color:#12303a;font:16px/1.45 system-ui,sans-serif}
+  main{max-width:640px;margin:auto;padding:16px}
+  section{background:#fff;border-radius:8px;padding:4px 18px 10px;margin-bottom:12px;border-top:5px solid #08707a}
+  fieldset{border:0;padding:0;margin:0 0 16px}
+  legend{font-weight:600;margin-bottom:6px}
+  input:not([type=radio]):not([type=checkbox]),textarea{box-sizing:border-box;width:100%;font:inherit;padding:8px;border:1px solid #b7ccd1;border-radius:4px}
+  input[readonly]{background:#eef3f4}
+  .o{display:inline-block;margin:0 14px 6px 0}
+  button{font:inherit;font-weight:600;background:#08707a;color:#fff;border:0;border-radius:4px;padding:11px 22px}
+  .trap{position:absolute;left:-9999px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Health Survey</h1>
+  <p id="msg" role="status">Questions marked * are required.</p>
+  <form id="f">
+    <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div id="list"></div>
+    <button id="send">Submit</button>
+  </form>
+</main>
+<script>
+const S = [{"title":"About you","f":[{"key":"Name","type":"text","opts":[],"req":true,"when":null},{"key":"Birth date","type":"date","opts":[],"req":true,"when":null},{"key":"AGE","type":"calc","opts":[],"req":false,"when":null},{"key":"Gender","type":"radio","opts":["Female","Male","Prefer not to say"],"req":true,"when":null},{"key":"Married","type":"radio","opts":["Yes","No"],"req":true,"when":null},{"key":"Address (area and city)","type":"textarea","opts":[],"req":false,"when":null}]},{"title":"Contact details","f":[{"key":"Phone number","type":"tel","opts":[],"req":true,"when":null},{"key":"Email","type":"email","opts":[],"req":false,"when":null},{"key":"How should we contact you?","type":"checkbox","opts":["Phone call","WhatsApp","Email","Phone message","Other"],"req":true,"when":null},{"key":"Best time to contact you","type":"radio","opts":["Morning (8 AM–12 PM)","Afternoon (12–4 PM)","Evening (4–8 PM)","Night (8–10 PM)","Anytime","Other"],"req":true,"when":null}]},{"title":"Height and weight","f":[{"key":"Height (cm)","type":"number","opts":[50,250],"req":true,"when":null},{"key":"Current weight (kg)","type":"number","opts":[10,400],"req":true,"when":null},{"key":"Current BMI","type":"calc","opts":[],"req":false,"when":null},{"key":"Have you tried to lose or gain weight before?","type":"radio","opts":["Yes","No"],"req":true,"when":null}]},{"title":"Your New Year health goal","f":[{"key":"What is your New Year health goal?","type":"radio","opts":["Lose weight","Gain weight","Lose fat","Maintain my current weight"],"req":true,"when":null},{"key":"Are you ready to work towards this goal?","type":"radio","opts":["Yes","Maybe","No"],"req":true,"when":null}]},{"title":"Women’s health","f":[{"key":"Are you pregnant?","type":"radio","opts":["Yes","No"],"req":"married","when":{"Gender":"Female"}},{"key":"Are you breastfeeding?","type":"radio","opts":["Yes","No"],"req":"married","when":{"Gender":"Female"}},{"key":"Are your periods regular?","type":"radio","opts":["Yes","No","Periods have stopped","Other"],"req":"married","when":{"Gender":"Female"}},{"key":"Any of these women’s health issues?","type":"checkbox","opts":["PCOS / PCOD","Anaemia (low iron)","Thyroid","Painful or heavy periods","Hair fall","None","Other"],"req":"married","when":{"Gender":"Female"}}]},{"title":"Men’s health","f":[{"key":"Which of these do you deal with regularly?","type":"checkbox","opts":["High BP or sugar","Belly fat","Acidity or gas","Back or joint pain","Snoring or poor sleep","Tiredness","Urination problems","Fertility or sexual health concerns","None","Other"],"req":true,"when":{"Gender":"Male","Married":"Yes"}},{"key":"Any of these men’s health issues?","type":"checkbox","opts":["Hair loss","Skin problems","Acidity or gas","Tiredness","Back or neck pain","Weight gain","None","Other"],"req":true,"when":{"Gender":"Male","Married":"No"}}]},{"title":"Medical","f":[{"key":"Do you have any of the following?","type":"checkbox","opts":["Diabetes type 1","Diabetes type 2","Prediabetes","High blood pressure","High cholesterol","Thyroid","Heart disease","Fatty liver","Asthma","Anaemia","Vitamin D or B12 deficiency","Gout","None","Other"],"req":true,"when":null},{"key":"Are you taking medicines for any of these?","type":"checkbox","opts":["Diabetes","Blood pressure","Cholesterol","Thyroid","Blood thinning (Warfarin)","Lithium","Ayurvedic or homeopathy treatment","None","Other"],"req":true,"when":null},{"key":"Do any of these run in your family?","type":"checkbox","opts":["Diabetes","High blood pressure","Heart disease","Thyroid","None","Other"],"req":true,"when":null},{"key":"Have you had a sugar or BP test in the last year?","type":"radio","opts":["Yes","No"],"req":true,"when":null},{"key":"Do you have any food allergies?","type":"radio","opts":["Yes","No"],"req":true,"when":null},{"key":"If yes, what are you allergic to?","type":"textarea","opts":[],"req":false,"when":null},{"key":"Consent","type":"checkbox","opts":["I agree to share this health information"],"req":true,"when":null}]}];
+const f = document.getElementById('f');
+const msg = document.getElementById('msg');
+const send = document.getElementById('send');
+const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
+const oldest = (today.slice(0, 4) - 120) + '-01-01';
+
+function el(tag, props, parent) {
+  const node = Object.assign(document.createElement(tag), props);
+  parent.appendChild(node);
+  return node;
+}
+
+S.forEach(s => {
+  s.box = el('section', {}, document.getElementById('list'));
+  el('h2', { textContent: s.title }, s.box);
+  s.f.forEach(q => {
+    q.box = el('fieldset', {}, s.box);
+    q.label = el('legend', {}, q.box);
+    if (q.type === 'radio' || q.type === 'checkbox') {
+      q.opts.forEach(o => {
+        const label = el('label', { className: 'o' }, q.box);
+        el('input', { type: q.type, name: q.key, value: o }, label);
+        label.append(' ' + o);
+      });
+      if (q.opts.includes('Other')) el('input', { type: 'text', name: q.key + '_other', placeholder: 'Please describe', maxLength: 200 }, q.box);
+      return;
+    }
+    const input = el(q.type === 'textarea' ? 'textarea' : 'input', { name: q.key }, q.box);
+    input.setAttribute('aria-label', q.key);
+    if (q.type !== 'textarea') input.type = q.type === 'calc' ? 'text' : q.type;
+    if (q.type === 'calc') input.readOnly = true;
+    else input.maxLength = 300;
+    if (q.type === 'date') { input.min = oldest; input.max = today; }
+    if (q.type === 'number') { input.min = q.opts[0]; input.max = q.opts[1]; input.step = 'any'; }
+    if (q.type === 'tel') input.pattern = '(\\+91[\\- ]?)?[6-9][0-9]{4}[\\- ]?[0-9]{5}';
+  });
+});
+
+function answers() {
+  const d = new FormData(f), a = {};
+  S.forEach(s => s.f.forEach(q => {
+    const v = d.getAll(q.key).map(x => x === 'Other' ? 'Other: ' + d.get(q.key + '_other') : x);
+    a[q.key] = q.type === 'checkbox' ? v : (v[0] || '');
+  }));
+  return a;
+}
+
+function update(e) {
+  const t = e && e.target;
+  // "None" and the other ticks cancel each other
+  if (t && t.type === 'checkbox' && t.checked) {
+    f.querySelectorAll('[name="' + t.name + '"]').forEach(b => {
+      if (b !== t && (b.value === 'None' || t.value === 'None')) b.checked = false;
+    });
+  }
+  // Two passes: the first re-enables boxes so their values can be read
+  for (let pass = 0; pass < 2; pass++) {
+    const a = answers();
+    S.forEach(s => {
+      let visible = false;
+      s.f.forEach(q => {
+        const show = !q.when || Object.keys(q.when).every(k => a[k] === q.when[k]);
+        const req = q.req === 'married' ? a.Married === 'Yes' : q.req;
+        q.box.hidden = q.box.disabled = !show;
+        visible = visible || show;
+        q.label.textContent = q.key + (req ? ' *' : '');
+        const first = q.box.querySelector('input,textarea');
+        if (q.type === 'checkbox') first.setCustomValidity(req && !q.box.querySelector(':checked') ? 'Please pick at least one' : '');
+        else first.required = req;
+        const other = q.box.querySelector('[type=text][name$="_other"]');
+        if (other) {
+          const on = !!q.box.querySelector('[value="Other"]:checked');
+          other.hidden = !on;
+          other.disabled = !on;
+          other.required = on;
+        }
+      });
+      s.box.hidden = !visible;
+    });
+  }
+  const a = answers(), dob = a['Birth date'];
+  f.elements['AGE'].value = dob && dob <= today && dob >= oldest
+    ? today.slice(0, 4) - dob.slice(0, 4) - (today.slice(5) < dob.slice(5) ? 1 : 0) : '';
+  const m = a['Height (cm)'] / 100, kg = Number(a['Current weight (kg)']);
+  f.elements['Current BMI'].value = m > 0 && kg > 0 ? (kg / (m * m)).toFixed(1) : '';
+}
+
+f.addEventListener('input', update);
+f.addEventListener('change', update);
+f.addEventListener('submit', e => {
+  e.preventDefault();
+  const data = answers();
+  data.website = f.elements.website.value;
+  send.disabled = true;
+  msg.textContent = 'Sending…';
+  // No Google cookies are sent, so extra signed-in accounts don't matter
+  fetch('https://script.google.com/macros/s/AKfycbx1e4Uqv6IH_F5CQ_UkaBHI1eJL2ED_jzd8E3032HaleCKEhHXC5WF6W-GjlVgFxTY/exec', { method: 'POST', body: JSON.stringify(data), credentials: 'omit' })
+    .then(r => r.json())
+    .then(r => {
+      if (!r.ok) throw new Error(r.error);
+      f.hidden = true;
+      msg.textContent = 'Thank you. Your answers were saved.';
+      scrollTo(0, 0);
+    })
+    .catch(err => {
+      send.disabled = false;
+      msg.textContent = err.message === 'Failed to fetch' ? 'Could not send. Check your connection and try again.' : err.message;
+      scrollTo(0, 0);
+    });
+});
+update();
+</script>
+</body>
+</html>
