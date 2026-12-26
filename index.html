@@ -86,6 +86,9 @@
     <form id="f">
       <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div id="list"></div>
+      <p style="font-size: 14px; color: #4a666d; margin: 12px 0 8px;">
+        By clicking Submit, you agree to share this information.
+      </p>
       <button id="send">Submit</button>
     </form>
   </main>
@@ -110,28 +113,28 @@
       list.innerHTML = '';
       S.forEach(s => {
         s.box = el('section', {}, list);
-        el('h2', { textContent: s.title }, s.box);
+        el('h2', {textContent: s.title}, s.box);
         s.f.forEach(q => {
           q.box = el('fieldset', {}, s.box);
           q.label = el('legend', {}, q.box);
           if (q.type === 'radio' || q.type === 'checkbox') {
             q.opts.forEach(o => {
-              const label = el('label', { className: 'o' }, q.box);
-              el('input', { type: q.type, name: q.key, value: o }, label);
+              const label = el('label', {className: 'o'}, q.box);
+              el('input', {type: q.type, name: q.key, value: o}, label);
               label.append(' ' + o);
             });
             if (q.opts.includes('Other')) {
-              el('input', { type: 'text', name: q.key + '_other', placeholder: 'Please describe', maxLength: 200 }, q.box);
+              el('input', {type: 'text', name: q.key + '_other', placeholder: 'Please describe', maxLength: 200}, q.box);
             }
             return;
           }
-          const input = el(q.type === 'textarea' ? 'textarea' : 'input', { name: q.key }, q.box);
+          const input = el(q.type === 'textarea' ? 'textarea' : 'input', {name: q.key}, q.box);
           input.setAttribute('aria-label', q.key);
           if (q.type !== 'textarea') input.type = q.type === 'calc' ? 'text' : q.type;
           if (q.type === 'calc') input.readOnly = true;
           else input.maxLength = 300;
-          if (q.type === 'date') { input.min = oldest; input.max = today; }
-          if (q.type === 'number') { input.min = q.opts[0]; input.max = q.opts[1]; input.step = 'any'; }
+          if (q.type === 'date') {input.min = oldest; input.max = today;}
+          if (q.type === 'number') {input.min = q.opts[0]; input.max = q.opts[1]; input.step = 'any';}
           if (q.type === 'tel') input.pattern = '(\\+91[\\- ]?)?[6-9][0-9]{4}[\\- ]?[0-9]{5}';
         });
       });
@@ -199,7 +202,7 @@
       data.website = f.elements.website.value;
       send.disabled = true;
       msg.textContent = 'Sending…';
-      fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(data), credentials: 'omit' })
+      fetch(SCRIPT_URL, {method: 'POST', body: JSON.stringify(data), credentials: 'omit'})
         .then(r => r.json())
         .then(r => {
           if (!r.ok) throw new Error(r.error);
@@ -217,7 +220,7 @@
     // Load form questions dynamically from Code.gs
     send.disabled = true;
     msg.textContent = 'Loading form…';
-    fetch(SCRIPT_URL, { credentials: 'omit' })
+    fetch(SCRIPT_URL, {credentials: 'omit'})
       .then(r => r.json())
       .then(data => {
         S = data;
