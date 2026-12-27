@@ -1,240 +1,233 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Health Survey</title>
-  <link rel="icon" href="data:,">
-  <style>
-    body {
-      margin: 0;
-      background: #e8f0f1;
-      color: #12303a;
-      font: 16px/1.45 system-ui, sans-serif
-    }
-
-    main {
-      max-width: 640px;
-      margin: auto;
-      padding: 16px
-    }
-
-    section {
-      background: #fff;
-      border-radius: 8px;
-      padding: 4px 18px 10px;
-      margin-bottom: 12px;
-      border-top: 5px solid #08707a
-    }
-
-    fieldset {
-      border: 0;
-      padding: 0;
-      margin: 0 0 16px
-    }
-
-    legend {
-      font-weight: 600;
-      margin-bottom: 6px
-    }
-
-    input:not([type=radio]):not([type=checkbox]),
-    textarea {
-      box-sizing: border-box;
-      width: 100%;
-      font: inherit;
-      padding: 8px;
-      border: 1px solid #b7ccd1;
-      border-radius: 4px
-    }
-
-    input[readonly] {
-      background: #eef3f4
-    }
-
-    .o {
-      display: inline-block;
-      margin: 0 14px 6px 0
-    }
-
-    button {
-      font: inherit;
-      font-weight: 600;
-      background: #08707a;
-      color: #fff;
-      border: 0;
-      border-radius: 4px;
-      padding: 11px 22px
-    }
-
-    .trap {
-      position: absolute;
-      left: -9999px
-    }
-
-    [hidden] {
-      display: none !important
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health Survey</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f2f0e9;--card:#fff;--ink:#17342b;--mute:#5d746b;--line:#d5dbd1;--acc:#1f7a5c;--tint:#e3f1e9;--on:#fff;color-scheme:light}
+  @media(prefers-color-scheme:dark){:root{--bg:#0f1916;--card:#172521;--ink:#e6efe9;--mute:#9db3aa;--line:#324a42;--acc:#6fd3ab;--tint:#21443a;--on:#08251b;color-scheme:dark}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+  main{max-width:640px;margin:auto;padding:20px 14px 40px;counter-reset:step}
+  header{background:var(--acc);color:var(--on);border-radius:20px 20px 20px 4px;padding:22px 24px;margin-bottom:14px}
+  h1{margin:0;font-size:2rem;font-weight:800}
+  header p{margin:4px 0 0}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 20px 6px;margin-bottom:14px;counter-increment:step}
+  h2{font-size:1.15rem}
+  h2::before{content:counter(step);display:inline-block;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--acc);text-align:center;line-height:28px;font-size:.9rem;margin-right:10px}
+  fieldset{border:0;padding:0;margin:0 0 18px;min-width:0}
+  legend{font-weight:600;margin-bottom:8px;padding:0}
+  input:not([type=radio]):not([type=checkbox]),textarea{width:100%;font:inherit;color:inherit;background:transparent;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+  input[readonly]{background:var(--tint);font-weight:600}
+  input[type=text][name$=_other]{margin-top:6px}
+  input{accent-color:var(--acc)}
+  :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .o{display:inline-flex;align-items:center;gap:6px;margin:0 8px 8px 0;padding:8px 14px;border:1px solid var(--line);border-radius:999px;cursor:pointer}
+  .o:has(:checked){background:var(--tint);border-color:var(--acc)}
+  button{font:inherit;font-weight:600;border:0;border-radius:12px;cursor:pointer}
+  #send{width:100%;padding:14px;background:var(--acc);color:var(--on)}
+  #send:disabled{opacity:.6}
+  .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute);font-size:14px}
+  #clear{background:none;color:var(--acc);padding:10px 0}
+  .note{color:var(--mute);font-size:14px}
+  .trap{position:absolute;left:-9999px}
+  [hidden]{display:none!important}
+</style>
 </head>
-
 <body>
-  <main>
+<main>
+  <header>
     <h1>Health Survey</h1>
     <p id="msg" role="status">Questions marked * are required.</p>
-    <form id="f">
-      <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div id="list"></div>
-      <p style="font-size: 14px; color: #4a666d; margin: 12px 0 8px;">
-        By clicking Submit, you agree to share this information.
-      </p>
-      <button id="send">Submit</button>
-    </form>
-  </main>
+  </header>
+  <form id="f">
+    <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div id="list"></div>
+    <p class="note">By clicking Submit, you agree to share this information. Your draft stays on this device for up to 24 hours.</p>
+    <button id="send">Submit</button>
+    <div class="foot"><span id="saved" aria-live="polite"></span><button type="button" id="clear">Clear form</button></div>
+  </form>
+</main>
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx1e4Uqv6IH_F5CQ_UkaBHI1eJL2ED_jzd8E3032HaleCKEhHXC5WF6W-GjlVgFxTY/exec';
+const KEY = 'health-survey-draft';
+const DAY = 24 * 60 * 60 * 1000;
+const $ = id => document.getElementById(id);
+const f = $('f'), msg = $('msg'), send = $('send'), list = $('list'), saved = $('saved');
+const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
+const oldest = (today.slice(0, 4) - 120) + '-01-01';
+const loadedAt = Date.now();
+let S = [];
 
-  <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx1e4Uqv6IH_F5CQ_UkaBHI1eJL2ED_jzd8E3032HaleCKEhHXC5WF6W-GjlVgFxTY/exec';
-    const f = document.getElementById('f');
-    const msg = document.getElementById('msg');
-    const send = document.getElementById('send');
-    const list = document.getElementById('list');
-    const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
-    const oldest = (today.slice(0, 4) - 120) + '-01-01';
-    let S = [];
-    const loadedAt = Date.now();
+function el(tag, props, parent) {
+  const node = Object.assign(document.createElement(tag), props);
+  parent.appendChild(node);
+  return node;
+}
 
-    function el(tag, props, parent) {
-      const node = Object.assign(document.createElement(tag), props);
-      parent.appendChild(node);
-      return node;
-    }
-
-    function buildForm() {
-      list.innerHTML = '';
-      S.forEach(s => {
-        s.box = el('section', {}, list);
-        el('h2', {textContent: s.title}, s.box);
-        s.f.forEach(q => {
-          q.box = el('fieldset', {}, s.box);
-          q.label = el('legend', {}, q.box);
-          if (q.type === 'radio' || q.type === 'checkbox') {
-            q.opts.forEach(o => {
-              const label = el('label', {className: 'o'}, q.box);
-              el('input', {type: q.type, name: q.key, value: o}, label);
-              label.append(' ' + o);
-            });
-            if (q.opts.includes('Other')) {
-              el('input', {type: 'text', name: q.key + '_other', placeholder: 'Please describe', maxLength: 200}, q.box);
-            }
-            return;
-          }
-          const input = el(q.type === 'textarea' ? 'textarea' : 'input', {name: q.key}, q.box);
-          input.setAttribute('aria-label', q.key);
-          if (q.type !== 'textarea') input.type = q.type === 'calc' ? 'text' : q.type;
-          if (q.type === 'calc') input.readOnly = true;
-          else input.maxLength = 300;
-          if (q.type === 'date') {input.min = oldest; input.max = today;}
-          if (q.type === 'number') {input.min = q.opts[0]; input.max = q.opts[1]; input.step = 'any';}
-          if (q.type === 'tel') input.pattern = '(\\+91[\\- ]?)?[6-9][0-9]{4}[\\- ]?[0-9]{5}';
+function buildForm() {
+  S.forEach(s => {
+    s.box = el('section', {}, list);
+    el('h2', { textContent: s.title }, s.box);
+    s.f.forEach(q => {
+      q.box = el('fieldset', {}, s.box);
+      q.label = el('legend', {}, q.box);
+      if (q.type === 'radio' || q.type === 'checkbox') {
+        q.opts.forEach(o => {
+          const label = el('label', { className: 'o' }, q.box);
+          el('input', { type: q.type, name: q.key, value: o }, label);
+          label.append(o);
         });
-      });
-    }
-
-    function answers() {
-      const d = new FormData(f), a = {};
-      S.forEach(s => s.f.forEach(q => {
-        const v = d.getAll(q.key).map(x => x === 'Other' ? 'Other: ' + d.get(q.key + '_other') : x);
-        a[q.key] = q.type === 'checkbox' ? v : (v[0] || '');
-      }));
-      return a;
-    }
-
-    function update(e) {
-      if (!S.length) return;
-      const t = e && e.target;
-      // "None" and the other ticks cancel each other
-      if (t && t.type === 'checkbox' && t.checked) {
-        f.querySelectorAll('[name="' + t.name + '"]').forEach(b => {
-          if (b !== t && (b.value === 'None' || t.value === 'None')) b.checked = false;
-        });
+        if (q.opts.includes('Other')) el('input', { type: 'text', name: q.key + '_other', placeholder: 'Please describe', maxLength: 200 }, q.box);
+        return;
       }
-      // Two passes: the first re-enables boxes so their values can be read
-      for (let pass = 0; pass < 2; pass++) {
-        const a = answers();
-        S.forEach(s => {
-          let visible = false;
-          s.f.forEach(q => {
-            const show = !q.when || Object.keys(q.when).every(k => a[k] === q.when[k]);
-            const req = q.req === 'married' ? a.Married === 'Yes' : q.req;
-            q.box.hidden = q.box.disabled = !show;
-            visible = visible || show;
-            q.label.textContent = q.key + (req ? ' *' : '');
-            const first = q.box.querySelector('input,textarea');
-            if (q.type === 'checkbox') first.setCustomValidity(req && !q.box.querySelector(':checked') ? 'Please pick at least one' : '');
-            else first.required = req;
-            const other = q.box.querySelector('[type=text][name$="_other"]');
-            if (other) {
-              const on = !!q.box.querySelector('[value="Other"]:checked');
-              other.hidden = !on;
-              other.disabled = !on;
-              other.required = on;
-            }
-          });
-          s.box.hidden = !visible;
-        });
-      }
-      const a = answers(), dob = a['Birth date'];
-      if (f.elements['AGE']) {
-        f.elements['AGE'].value = dob && dob <= today && dob >= oldest
-          ? today.slice(0, 4) - dob.slice(0, 4) - (today.slice(5) < dob.slice(5) ? 1 : 0) : '';
-      }
-      if (f.elements['Current BMI']) {
-        const m = a['Height (cm)'] / 100, kg = Number(a['Current weight (kg)']);
-        f.elements['Current BMI'].value = m > 0 && kg > 0 ? (kg / (m * m)).toFixed(1) : '';
-      }
-    }
-
-    f.addEventListener('input', update);
-    f.addEventListener('change', update);
-    f.addEventListener('submit', e => {
-      e.preventDefault();
-      const data = answers();
-      data.website = f.elements.website.value;
-      data._t = loadedAt;
-      send.disabled = true;
-      msg.textContent = 'Sending…';
-      fetch(SCRIPT_URL, {method: 'POST', body: JSON.stringify(data), credentials: 'omit'})
-        .then(r => r.json())
-        .then(r => {
-          if (!r.ok) throw new Error(r.error);
-          f.hidden = true;
-          msg.textContent = 'Thank you. We will contact you shortly.';
-          scrollTo(0, 0);
-        })
-        .catch(err => {
-          send.disabled = false;
-          msg.textContent = err.message === 'Failed to fetch' ? 'Could not send. Check your connection and try again.' : err.message;
-          scrollTo(0, 0);
-        });
+      const input = el(q.type === 'textarea' ? 'textarea' : 'input', { name: q.key }, q.box);
+      input.setAttribute('aria-label', q.key);
+      if (q.type !== 'textarea') input.type = q.type === 'calc' ? 'text' : q.type;
+      if (q.type === 'calc') input.readOnly = true;
+      else input.maxLength = 300;
+      if (q.type === 'date') { input.min = oldest; input.max = today; }
+      if (q.type === 'number') { input.min = q.opts[0]; input.max = q.opts[1]; input.step = 'any'; }
+      if (q.type === 'tel') input.pattern = '(\\+91[\\- ]?)?[6-9][0-9]{4}[\\- ]?[0-9]{5}';
     });
+  });
+}
 
-    // Load form questions dynamically from Code.gs
-    send.disabled = true;
-    msg.textContent = 'Loading form…';
-    fetch(SCRIPT_URL, {credentials: 'omit'})
-      .then(r => r.json())
-      .then(data => {
-        S = data;
-        buildForm();
-        update();
-        send.disabled = false;
-        msg.textContent = 'Questions marked * are required.';
-      })
-      .catch(() => {
-        msg.textContent = 'Could not load the form. Please refresh the page.';
+function answers() {
+  const d = new FormData(f), a = {};
+  S.forEach(s => s.f.forEach(q => {
+    const v = d.getAll(q.key).map(x => x === 'Other' ? 'Other: ' + d.get(q.key + '_other') : x);
+    a[q.key] = q.type === 'checkbox' ? v : (v[0] || '');
+  }));
+  return a;
+}
+
+function update(e) {
+  const t = e && e.target;
+  // "None" and the other ticks cancel each other
+  if (t && t.type === 'checkbox' && t.checked) {
+    f.querySelectorAll('[name="' + t.name + '"]').forEach(b => {
+      if (b !== t && (b.value === 'None' || t.value === 'None')) b.checked = false;
+    });
+  }
+  // Two passes: the first re-enables boxes so their values can be read
+  for (let pass = 0; pass < 2; pass++) {
+    const a = answers();
+    S.forEach(s => {
+      let visible = false;
+      s.f.forEach(q => {
+        const show = !q.when || Object.keys(q.when).every(k => a[k] === q.when[k]);
+        const req = q.req === 'married' ? a.Married === 'Yes' : q.req;
+        q.box.hidden = q.box.disabled = !show;
+        visible = visible || show;
+        q.label.textContent = q.key + (req ? ' *' : '');
+        const first = q.box.querySelector('input,textarea');
+        if (q.type === 'checkbox') first.setCustomValidity(req && !q.box.querySelector(':checked') ? 'Please pick at least one' : '');
+        else first.required = req;
+        const other = q.box.querySelector('[type=text][name$="_other"]');
+        if (other) {
+          const on = !!q.box.querySelector('[value="Other"]:checked');
+          other.hidden = other.disabled = !on;
+          other.required = on;
+        }
       });
-  </script>
-</body>
+      s.box.hidden = !visible;
+    });
+  }
+  const a = answers(), dob = a['Birth date'];
+  if (f.elements['AGE']) f.elements['AGE'].value = dob && dob <= today && dob >= oldest
+    ? today.slice(0, 4) - dob.slice(0, 4) - (today.slice(5) < dob.slice(5) ? 1 : 0) : '';
+  if (f.elements['Current BMI']) {
+    const m = a['Height (cm)'] / 100, kg = Number(a['Current weight (kg)']);
+    f.elements['Current BMI'].value = m > 0 && kg > 0 ? (kg / (m * m)).toFixed(1) : '';
+  }
+}
 
+// ---- Auto-save: stays in this browser, nothing is sent ----
+function dropDraft() {
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  saved.textContent = '';
+}
+
+function saveDraft() {
+  const filled = [...new FormData(f)].filter(([k, v]) => v.trim() && !['website', 'AGE', 'Current BMI'].includes(k));
+  if (!filled.length) return dropDraft();
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), filled }));
+    saved.textContent = 'Draft saved';
+  } catch (e) {}
+}
+
+function restoreDraft() {
+  let draft = null;
+  try { draft = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!draft) return;
+  if (Date.now() - draft.at > DAY) return dropDraft();
+  draft.filled.forEach(([name, value]) => {
+    f.querySelectorAll('[name="' + name + '"]').forEach(i => {
+      if (i.type !== 'radio' && i.type !== 'checkbox') i.value = value;
+      else if (i.value === value) i.checked = true;
+    });
+  });
+  saved.textContent = 'Draft restored';
+}
+
+function changed(e) {
+  if (!S.length) return;
+  update(e);
+  saveDraft();
+}
+f.addEventListener('input', changed);
+f.addEventListener('change', changed);
+
+$('clear').onclick = () => {
+  if (!confirm('Clear all your answers?')) return;
+  f.reset();
+  dropDraft();
+  update();
+};
+
+f.addEventListener('submit', e => {
+  e.preventDefault();
+  const data = answers();
+  data.website = f.elements.website.value;
+  data._t = loadedAt;
+  send.disabled = true;
+  msg.textContent = 'Sending…';
+  fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(data), credentials: 'omit' })
+    .then(r => r.json())
+    .then(r => {
+      if (!r.ok) throw new Error(r.error);
+      dropDraft();
+      f.hidden = true;
+      msg.textContent = 'Thank you. We will contact you shortly.';
+      scrollTo(0, 0);
+    })
+    .catch(err => {
+      send.disabled = false;
+      // fetch failures are TypeErrors in every browser, whatever the wording
+      msg.textContent = err instanceof TypeError ? 'Could not send. Check your connection and try again.' : err.message;
+      scrollTo(0, 0);
+    });
+});
+
+// Load the questions from Code.gs
+send.disabled = true;
+msg.textContent = 'Loading form…';
+fetch(SCRIPT_URL, { credentials: 'omit' })
+  .then(r => r.json())
+  .then(data => {
+    S = data;
+    buildForm();
+    restoreDraft();
+    update();
+    send.disabled = false;
+    msg.textContent = 'Questions marked * are required.';
+  })
+  .catch(() => { msg.textContent = 'Could not load the form. Please refresh the page.'; });
+</script>
+</body>
 </html>
